@@ -1,4 +1,4 @@
-import {Dayjs} from 'dayjs';
+import {Dayjs} from '../dayjs/dayjs.ref';
 import {SingleCalendarValue} from '../types/single-calendar-value';
 
 export interface ICalendar {

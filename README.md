@@ -64,7 +64,7 @@ Thank you to all our backers! 🙏 [[Become a backer](https://opencollective.com
 Put the dp-date-picker component wherever you need it.  
 
 ## Locale  
-In order to change the locale you will need first to import the locale you want to work with and apply it to the Dayjs object. More information about this can be found in the dayjs documentation [here](https://day.js.org/docs/en/i18n/changing-locale).  
+The library no longer depends on dayjs. To change the locale call `setDayjsLocale('fr')` (exported from the package); month and weekday names are provided by `Intl`. To customize names use `setDayjsLocaleOverrides('fr', { weekdaysShort: [...], monthsShort: [...] })` (arrays start at Sunday / January).  
 **Note:** The locale is set to `en` by default. If you change the locale after the first initialization of the date-picker then you will need to reinitialize the date-picker.  
   
   

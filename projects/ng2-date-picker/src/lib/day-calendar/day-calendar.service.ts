@@ -5,8 +5,7 @@ import {UtilsService} from '../common/services/utils/utils.service';
 import {IDay} from './day.model';
 import {IDayCalendarConfig, IDayCalendarConfigInternal} from './day-calendar-config.model';
 import {IMonthCalendarConfig} from '../month-calendar/month-calendar-config';
-import {Dayjs} from 'dayjs';
-import {dayjsRef} from '../common/dayjs/dayjs.ref';
+import {Dayjs, dayjsRef} from '../common/dayjs/dayjs.ref';
 
 @Injectable({
   providedIn: 'root'

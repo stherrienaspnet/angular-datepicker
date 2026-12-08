@@ -31,8 +31,7 @@ import {UtilsService} from '../common/services/utils/utils.service';
 import {IDate} from '../common/models/date.model';
 import {DateValidator} from '../common/types/validator.type';
 import {IDayCalendarConfigInternal} from '../day-calendar/day-calendar-config.model';
-import {Dayjs} from 'dayjs';
-import {dayjsRef} from '../common/dayjs/dayjs.ref';
+import {Dayjs, dayjsRef} from '../common/dayjs/dayjs.ref';
 
 @Component({
     selector: 'dp-time-select',

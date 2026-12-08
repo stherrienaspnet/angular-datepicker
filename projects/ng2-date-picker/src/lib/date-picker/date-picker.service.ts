@@ -7,7 +7,7 @@ import {TimeSelectService} from '../time-select/time-select.service';
 import {DayTimeCalendarService} from '../day-time-calendar/day-time-calendar.service';
 import {ITimeSelectConfig} from '../time-select/time-select-config.model';
 import {CalendarMode} from '../common/types/calendar-mode';
-import {Dayjs} from 'dayjs';
+import {Dayjs} from '../common/dayjs/dayjs.ref';
 import {IDayTimeCalendarConfig} from '../day-time-calendar/day-time-calendar-config.model';
 import {ConnectionPositionPair} from '@angular/cdk/overlay';
 

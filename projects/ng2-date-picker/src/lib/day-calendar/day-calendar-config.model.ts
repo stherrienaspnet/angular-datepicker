@@ -1,6 +1,6 @@
 import {ICalendar, ICalendarInternal} from '../common/models/calendar.model';
 import {WeekDays} from '../common/types/week-days.type';
-import {Dayjs} from 'dayjs';
+import {Dayjs} from '../common/dayjs/dayjs.ref';
 import {ECalendarValue} from '../common/types/calendar-value-enum';
 
 interface IConfig {

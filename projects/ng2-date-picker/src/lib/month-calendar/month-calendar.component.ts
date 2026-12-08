@@ -31,8 +31,7 @@ import {UtilsService} from '../common/services/utils/utils.service';
 import {DateValidator} from '../common/types/validator.type';
 import {SingleCalendarValue} from '../common/types/single-calendar-value';
 import {INavEvent} from '../common/models/navigation-event.model';
-import {Dayjs} from 'dayjs';
-import {dayjsRef} from '../common/dayjs/dayjs.ref';
+import {Dayjs, dayjsRef} from '../common/dayjs/dayjs.ref';
 
 @Component({
     selector: 'dp-month-calendar',

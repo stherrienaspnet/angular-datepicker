@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import {DayCalendarService} from './day-calendar.service';
 
-import {Dayjs, ManipulateType} from 'dayjs';
+import {Dayjs, ManipulateType} from '../common/dayjs/dayjs.ref';
 import {IDayCalendarConfig, IDayCalendarConfigInternal} from './day-calendar-config.model';
 import {IDay} from './day.model';
 import {

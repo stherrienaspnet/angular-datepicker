@@ -50,8 +50,7 @@ import {DayTimeCalendarComponent} from '../day-time-calendar/day-time-calendar.c
 import {INavEvent} from '../common/models/navigation-event.model';
 import {SelectEvent} from '../common/types/selection-event.enum';
 import {ISelectionEvent} from '../common/types/selection-event.model';
-import {Dayjs, UnitType} from 'dayjs';
-import {dayjsRef} from '../common/dayjs/dayjs.ref';
+import {Dayjs, dayjsRef, UnitType} from '../common/dayjs/dayjs.ref';
 import {ConnectionPositionPair} from '@angular/cdk/overlay';
 
 @Component({

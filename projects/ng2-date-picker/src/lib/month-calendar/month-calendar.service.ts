@@ -3,8 +3,7 @@ import {Injectable} from '@angular/core';
 import {UtilsService} from '../common/services/utils/utils.service';
 import {IMonth} from './month.model';
 import {IMonthCalendarConfig, IMonthCalendarConfigInternal} from './month-calendar-config';
-import {Dayjs} from 'dayjs';
-import {dayjsRef} from '../common/dayjs/dayjs.ref';
+import {Dayjs, dayjsRef} from '../common/dayjs/dayjs.ref';
 
 
 

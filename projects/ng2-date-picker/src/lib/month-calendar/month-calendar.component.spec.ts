@@ -3,7 +3,7 @@ import {MonthCalendarComponent} from './month-calendar.component';
 import {UtilsService} from '../common/services/utils/utils.service';
 import {CalendarNavComponent} from '../calendar-nav/calendar-nav.component';
 import {MonthCalendarService} from './month-calendar.service';
-import {Dayjs} from 'dayjs';
+import {Dayjs} from '../common/dayjs/dayjs.ref';
 import {IMonth} from './month.model';
 
 describe('Component: MonthCalendarComponent', () => {

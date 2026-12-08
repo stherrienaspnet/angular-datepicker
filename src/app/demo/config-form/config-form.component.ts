@@ -1,7 +1,7 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {UntypedFormControl} from '@angular/forms';
 import {ECalendarValue, IDatePickerConfig} from '../../../../projects/ng2-date-picker/src/public-api';
-import dayjs, {Dayjs} from 'dayjs';
+import {Dayjs, dayjsRef as dayjs} from '../../../../projects/ng2-date-picker/src/lib/common/dayjs/dayjs.ref';
 
 const GLOBAL_OPTION_KEYS = [
   'theme',

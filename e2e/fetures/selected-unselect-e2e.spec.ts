@@ -1,6 +1,6 @@
 import { DemoPage } from '../app.po';
 import { expect, Locator, Page, test } from '@playwright/test';
-import dayjs from 'dayjs';
+import {dayjsRef as dayjs} from '../../projects/ng2-date-picker/src/lib/common/dayjs/dayjs.ref';
 
 test.describe('dpDayPicker timePicker', () => {
   let po: DemoPage;

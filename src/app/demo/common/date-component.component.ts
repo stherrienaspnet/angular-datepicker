@@ -5,7 +5,12 @@ import {
 } from '../../../../projects/ng2-date-picker/src/public-api';
 import {Directive, ViewChild} from '@angular/core';
 import {UntypedFormControl, ValidatorFn, Validators} from '@angular/forms';
-import dayjs, {Dayjs} from 'dayjs';
+import {
+  Dayjs,
+  dayjsRef as dayjs,
+  getDayjsLocale,
+  setDayjsLocale
+} from '../../../../projects/ng2-date-picker/src/lib/common/dayjs/dayjs.ref';
 
 @Directive()
 export abstract class DateComponent {
@@ -26,7 +31,7 @@ export abstract class DateComponent {
   validationMaxTime: Dayjs;
   placeholder: string = 'Choose a date...';
   displayDate: Dayjs | string;
-  locale: string = dayjs.locale();
+  locale: string = getDayjsLocale();
 
   displayDateChanged(displayDate: Dayjs | string): void {
     this.displayDate = displayDate;
@@ -125,7 +130,7 @@ export abstract class DateComponent {
   onLocaleChange(locale: string): void {
     this.ready = false;
     this.locale = locale;
-    dayjs.locale(locale);
+    setDayjsLocale(locale);
     this.ready = true;
   }
 

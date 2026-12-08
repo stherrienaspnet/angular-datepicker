@@ -2,7 +2,7 @@ import {ECalendarValue} from '../../types/calendar-value-enum';
 import {SingleCalendarValue} from '../../types/single-calendar-value';
 import {ElementRef, Injectable} from '@angular/core';
 
-import {Dayjs, UnitType} from 'dayjs';
+import {Dayjs, UnitType} from '../../dayjs/dayjs.ref';
 import {CalendarValue} from '../../types/calendar-value';
 import {IDate} from '../../models/date.model';
 import {CalendarMode} from '../../types/calendar-mode';

@@ -3,8 +3,7 @@ import {inject, TestBed} from '@angular/core/testing';
 import {UtilsService} from '../common/services/utils/utils.service';
 import {MonthCalendarService} from './month-calendar.service';
 import {IMonth} from './month.model';
-import {Dayjs} from 'dayjs';
-import {dayjsRef} from '../common/dayjs/dayjs.ref';
+import {Dayjs, dayjsRef} from '../common/dayjs/dayjs.ref';
 
 
 
@@ -76,7 +75,7 @@ describe('Service: MonthCalendarService', () => {
   it('should check the isDateDisabled when isMonthDisabledCallback provided',
     inject([MonthCalendarService], (service: MonthCalendarService) => {
       const month: IMonth = {
-        date: dayjsRef('01`-01-2017', 'DD-MM-YYYY'),
+        date: dayjsRef('01-01-2017', 'DD-MM-YYYY'),
         selected: false,
         currentMonth: false,
         disabled: false,

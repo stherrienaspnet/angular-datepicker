@@ -23,7 +23,7 @@ import {
   ValidationErrors,
   Validator
 } from '@angular/forms';
-import {Dayjs} from 'dayjs';
+import {Dayjs} from '../common/dayjs/dayjs.ref';
 import {CalendarValue} from '../common/types/calendar-value';
 import {UtilsService} from '../common/services/utils/utils.service';
 import {IDate} from '../common/models/date.model';

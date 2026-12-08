@@ -1,4 +1,4 @@
-import {Dayjs} from 'dayjs';
+import {Dayjs} from '../common/dayjs/dayjs.ref';
 import {ICalendar, ICalendarInternal} from '../common/models/calendar.model';
 import {ECalendarValue} from '../common/types/calendar-value-enum';
 

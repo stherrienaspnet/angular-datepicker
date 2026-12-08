@@ -1,4 +1,5 @@
 export {SingleCalendarValue} from './lib/common/types/single-calendar-value';
+export {Dayjs, dayjsRef, setDayjsLocale, getDayjsLocale, setDayjsLocaleOverrides, DayjsLocaleOverrides, UnitType, ManipulateType, OpUnitType} from './lib/common/dayjs/dayjs.ref';
 export {IDate} from './lib/common/models/date.model';
 export {ECalendarMode} from './lib/common/types/calendar-mode-enum';
 export {IDay} from './lib/day-calendar/day.model';

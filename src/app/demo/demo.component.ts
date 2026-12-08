@@ -4,7 +4,7 @@ import {DatePickerComponent} from '../../../projects/ng2-date-picker/src/lib/dat
 import {DatePickerDirective} from '../../../projects/ng2-date-picker/src/lib/date-picker/date-picker.directive';
 import {Component, HostListener, inject, OnInit, ViewChild} from '@angular/core';
 import {UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
-import dayjs, {Dayjs} from 'dayjs';
+import {Dayjs, dayjsRef as dayjs} from '../../../projects/ng2-date-picker/src/lib/common/dayjs/dayjs.ref';
 import {GaService} from './common/services/ga/ga.service';
 import {ECalendarValue} from '../../../projects/ng2-date-picker/src/lib/common/types/calendar-value-enum';
 import {INavEvent} from '../../../projects/ng2-date-picker/src/lib/common/models/navigation-event.model';
