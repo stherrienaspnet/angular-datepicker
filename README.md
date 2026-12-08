@@ -1,4 +1,4 @@
-# Date Picker  
+# @stherrienaspnet/ng2-date-picker
 This is a configurable date-picker build for Angular applications.  
 Supports latest (Angular 15) version. For older versions please checkout the CHANGELOG.md file.
 
@@ -23,9 +23,9 @@ Supports latest (Angular 15) version. For older versions please checkout the CHA
   
 ## Installation:  
 1. Download from npm:  
-`npm install ng2-date-picker --save` 
+`npm install @stherrienaspnet/ng2-date-picker --save` 
 2. Import the `DpDatePickerModule` module:    
- `import {DpDatePickerModule} from 'ng2-date-picker';` 
+ `import {DpDatePickerModule} from '@stherrienaspnet/ng2-date-picker';` 
 3. Add `DpDatePickerModule` to your module imports:    
 
 ```ts  
@@ -157,7 +157,7 @@ Here are the available configurations:
 In order to use the date-picker api user the `@ViewChild` annotation in the date-picker containing component class, take at the example below:    
 Container component:  
 ```ts import {Component, ViewChild} from '@angular/core';  
-import {DatePickerComponent} from 'ng2-date-picker';  
+import {DatePickerComponent} from '@stherrienaspnet/ng2-date-picker';  
   
 @Component({  
 selector: 'my-container',  
@@ -174,7 +174,7 @@ class MyContainer {
 If you want to use API with [`Directive`](#directive) - you can do it by using `#dateDirectivePicker`, like below:  
 ```ts  
 import {Component, ViewChild} from '@angular/core';  
-import {DatePickerDirective} from 'ng2-date-picker';  
+import {DatePickerDirective} from '@stherrienaspnet/ng2-date-picker';  
   
 @Component({  
 selector: 'my-container',  

@@ -1,11 +1,15 @@
 {
-    "name": "ng2-date-picker",
+    "name": "@stherrienaspnet/ng2-date-picker",
     "version": "21.0.1",
     "author": "Vlad Ioffe",
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "https://github.com/vlio20/angular-datepicker.git"
+        "url": "https://github.com/stherrienaspnet/angular-datepicker.git"
+    },
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
     },
     "keywords": [
         "angular2",
