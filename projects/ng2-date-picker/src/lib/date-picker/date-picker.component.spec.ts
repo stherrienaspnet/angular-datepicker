@@ -54,6 +54,19 @@ describe('Component: DatePickerComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should expose calendar open and close through the public api', () => {
+    spyOn(component.open, 'emit');
+    spyOn(component.close, 'emit');
+
+    component.api.open();
+    expect(component.areCalendarsShown).toBe(true);
+    expect(component.open.emit).toHaveBeenCalledWith();
+
+    component.api.close();
+    expect(component.areCalendarsShown).toBe(false);
+    expect(component.close.emit).toHaveBeenCalledWith();
+  });
+
   it('should emit event goToCurrent when day calendar emit', () => {
     setComponentMode('day');
     component.showCalendars();

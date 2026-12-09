@@ -1,13 +1,29 @@
 import {UtilsService} from '../common/services/utils/utils.service';
 import {DatePickerDirective} from './date-picker.directive';
-import {Component} from '@angular/core';
-import {inject, TestBed} from '@angular/core/testing';
+import {Component, ViewChild} from '@angular/core';
+import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {ComponentFixture, inject, TestBed} from '@angular/core/testing';
+import {DpDatePickerModule} from '../date-picker.module';
+import {IDatePickerDirectiveConfig} from './date-picker-directive-config.model';
 
 @Component({
     template: '',
     standalone: false
 })
 class TestComponent {
+}
+
+@Component({
+  template: '<input [dpDayPicker]="config" [formControl]="control">',
+  standalone: false
+})
+class DirectiveHostComponent {
+  @ViewChild(DatePickerDirective) directive: DatePickerDirective;
+  config: IDatePickerDirectiveConfig = {
+    format: 'DD-MM-YYYY',
+    disableKeypress: true
+  };
+  control = new FormControl('14-01-1987');
 }
 
 describe('Directive: DpDayPicker', () => {
@@ -46,4 +62,52 @@ describe('Directive: DpDayPicker', () => {
     const notFoundElement = service.closestParent(inputElement, '.notFound');
     expect(notFoundElement).toBeUndefined();
   }));
+});
+
+describe('Directive: DpDayPicker host integration', () => {
+  let fixture: ComponentFixture<DirectiveHostComponent>;
+  let host: DirectiveHostComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [DirectiveHostComponent],
+      imports: [DpDatePickerModule, ReactiveFormsModule]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(DirectiveHostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('creates the picker, wires its API and applies input configuration', () => {
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const open = jasmine.createSpy('open');
+    const close = jasmine.createSpy('close');
+
+    expect(host.directive.datePicker).toBeTruthy();
+    expect(host.directive.api).toBe(host.directive.datePicker.api);
+    expect(host.directive.datePicker.componentConfig.hideInputContainer).toBe(true);
+    expect(input.hasAttribute('readonly')).toBe(true);
+
+    host.directive.open.subscribe(open);
+    host.directive.close.subscribe(close);
+    host.directive.api.open();
+    expect(host.directive.datePicker.areCalendarsShown).toBe(true);
+    expect(open).toHaveBeenCalledTimes(1);
+
+    host.directive.api.close();
+    expect(host.directive.datePicker.areCalendarsShown).toBe(false);
+    expect(close).toHaveBeenCalledTimes(1);
+
+    host.config = {...host.config, disableKeypress: false};
+    fixture.detectChanges();
+    expect(input.hasAttribute('readonly')).toBe(false);
+  });
+
+  it('synchronizes form-control changes with the dynamically created picker', () => {
+    host.control.setValue('17-01-1987');
+
+    expect(host.directive.datePicker.inputElementValue).toBe('17-01-1987');
+    expect(host.directive.datePicker.selected[0].format('DD-MM-YYYY')).toBe('17-01-1987');
+  });
 });

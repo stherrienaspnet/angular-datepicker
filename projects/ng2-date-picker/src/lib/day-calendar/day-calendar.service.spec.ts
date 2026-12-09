@@ -188,4 +188,20 @@ describe('Service: Calendar', () => {
         expect(service.getDayBtnCssClass({dayBtnCssClassCallback: (() => 'class1 class2')}, date))
           .toEqual('class1 class2');
       }));
+
+  it('should format the header and apply navigation date limits', inject([DayCalendarService],
+    (service: DayCalendarService) => {
+      const month = dayjsRef('14-04-2017', 'DD-MM-YYYY');
+
+      expect(service.getHeaderLabel({monthFormat: 'YYYY'}, month)).toBe('2017');
+      expect(service.getHeaderLabel({monthFormatter: () => 'custom header'}, month)).toBe('custom header');
+
+      expect(service.shouldShowLeft(dayjsRef('01-03-2017', 'DD-MM-YYYY'), month)).toBe(true);
+      expect(service.shouldShowLeft(dayjsRef('01-04-2017', 'DD-MM-YYYY'), month)).toBe(false);
+      expect(service.shouldShowLeft(null, month)).toBe(true);
+
+      expect(service.shouldShowRight(dayjsRef('01-05-2017', 'DD-MM-YYYY'), month)).toBe(true);
+      expect(service.shouldShowRight(dayjsRef('01-04-2017', 'DD-MM-YYYY'), month)).toBe(false);
+      expect(service.shouldShowRight(null, month)).toBe(true);
+    }));
 });

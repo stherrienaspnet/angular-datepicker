@@ -131,4 +131,12 @@ describe('Service: MonthCalendarService', () => {
       });
     });
   });
+
+  it('should reject a row count that cannot divide the year', () => {
+    const service = TestBed.inject(MonthCalendarService);
+
+    expect(() => service.getConfig({numOfMonthRows: 5}))
+      .toThrowError('numOfMonthRows has to be between 1 - 12 and divide 12 to integer');
+    expect(service.getConfig({numOfMonthRows: 4}).numOfMonthRows).toBe(4);
+  });
 });
