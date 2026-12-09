@@ -15,7 +15,8 @@ class TestComponent {
 
 @Component({
   template: '<input [dpDayPicker]="config" [formControl]="control">',
-  standalone: false
+  standalone: true,
+  imports: [DpDatePickerModule, ReactiveFormsModule]
 })
 class DirectiveHostComponent {
   @ViewChild(DatePickerDirective) directive: DatePickerDirective;
@@ -70,8 +71,7 @@ describe('Directive: DpDayPicker host integration', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DirectiveHostComponent],
-      imports: [DpDatePickerModule, ReactiveFormsModule]
+      imports: [DirectiveHostComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DirectiveHostComponent);
