@@ -2,7 +2,7 @@ import debounce from '../../../projects/ng2-date-picker/src/lib/common/decorator
 import {IDatePickerConfig} from '../../../projects/ng2-date-picker/src/lib/date-picker/date-picker-config.model';
 import {DatePickerComponent} from '../../../projects/ng2-date-picker/src/lib/date-picker/date-picker.component';
 import {DatePickerDirective} from '../../../projects/ng2-date-picker/src/lib/date-picker/date-picker.directive';
-import {Component, HostListener, inject, OnInit, ViewChild} from '@angular/core';
+import {Component, HostListener, inject, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {Dayjs, dayjsRef as dayjs} from '../../../projects/ng2-date-picker/src/lib/common/dayjs/dayjs.ref';
 import {GaService} from './common/services/ga/ga.service';
@@ -14,27 +14,28 @@ import {ISelectionEvent} from '../../../projects/ng2-date-picker/src/lib/common/
     selector: 'dp-demo',
     templateUrl: './demo.component.html',
     styleUrls: ['./demo.component.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DemoComponent implements OnInit {
-  @ViewChild('dateComponent') dateComponent: DatePickerComponent;
+  @ViewChild('dateComponent') dateComponent?: DatePickerComponent;
   @ViewChild('donateForm') donateForm: any;
-  @ViewChild('dateDirectivePicker') datePickerDirective: DatePickerDirective;
+  @ViewChild('dateDirectivePicker') datePickerDirective?: DatePickerDirective;
   demoFormat = 'DD-MM-YYYY';
   pickerMode = 'daytimePicker';
 
-  date: Dayjs;
+  date?: Dayjs;
   dates: Dayjs[] = [];
   material: boolean = true;
   required: boolean = false;
   disabled: boolean = false;
-  validationMinDate: Dayjs;
-  validationMaxDate: Dayjs;
-  validationMinTime: Dayjs;
-  validationMaxTime: Dayjs;
+  validationMinDate!: Dayjs;
+  validationMaxDate!: Dayjs;
+  validationMinTime!: Dayjs;
+  validationMaxTime!: Dayjs;
   placeholder: string = 'Choose a date...';
-  displayDate: Dayjs | string;
-  dateTypes: { name: string, value: ECalendarValue }[] = [
+  displayDate!: Dayjs | string;
+  dateTypes: { name: string, value: ECalendarValue | null }[] = [
     {
       name: 'Guess',
       value: null
@@ -92,7 +93,7 @@ export class DemoComponent implements OnInit {
     hideOnOutsideClick: true
   };
 
-  formGroup: UntypedFormGroup;
+  formGroup!: UntypedFormGroup;
   isAtTop: boolean = true;
 
   private readonly gaService = inject(GaService);
@@ -108,7 +109,7 @@ export class DemoComponent implements OnInit {
   }
 
   validatorsChanged() {
-    this.formGroup.get('datePicker').updateValueAndValidity();
+    this.formGroup.get('datePicker')?.updateValueAndValidity();
   }
 
   openCalendar() {
@@ -135,7 +136,7 @@ export class DemoComponent implements OnInit {
     console.info('closed');
   }
 
-  log(_) {
+  log(_: unknown) {
     // console.info(item);
   }
 
@@ -148,7 +149,7 @@ export class DemoComponent implements OnInit {
   }
 
   moveCalendarTo() {
-    this.dateComponent.api.moveCalendarTo(dayjs('14-01-1987', this.demoFormat));
+    this.dateComponent!.api.moveCalendarTo(dayjs('14-01-1987', this.demoFormat));
   }
 
   donateClicked() {
@@ -165,20 +166,20 @@ export class DemoComponent implements OnInit {
   }
 
   private buildForm(): UntypedFormGroup {
-    return new UntypedFormGroup({
-      datePicker: new UntypedFormControl({value: this.date, disabled: this.disabled}, [
-        this.required ? Validators.required : () => undefined,
-        (control) => {
-          return this.validationMinDate && this.config &&
-          dayjs(control.value, this.config.format || DemoComponent.getDefaultFormatByMode(this.pickerMode))
-            .isBefore(this.validationMinDate)
-            ? {minDate: 'minDate Invalid'} : undefined
-        },
-        control => this.validationMaxDate && this.config &&
+    const validators: import('@angular/forms').ValidatorFn[] = [
+      this.required ? Validators.required : () => null,
+      (control) => this.validationMinDate && this.config &&
+        dayjs(control.value, this.config.format || DemoComponent.getDefaultFormatByMode(this.pickerMode))
+          .isBefore(this.validationMinDate)
+        ? {minDate: 'minDate Invalid'} : null,
+      (control) => this.validationMaxDate && this.config &&
         dayjs(control.value, this.config.format || DemoComponent.getDefaultFormatByMode(this.pickerMode))
           .isAfter(this.validationMaxDate)
-          ? {maxDate: 'maxDate Invalid'} : undefined
-      ])
+        ? {maxDate: 'maxDate Invalid'} : null
+    ];
+
+    return new UntypedFormGroup({
+      datePicker: new UntypedFormControl({value: this.date, disabled: this.disabled}, validators)
     });
   }
 
@@ -201,6 +202,8 @@ export class DemoComponent implements OnInit {
       case 'timeInline':
       case 'timeDirective':
         return 'HH:mm:ss';
+      default:
+        throw new Error(`Unsupported picker mode: ${mode}`);
     }
   }
 }

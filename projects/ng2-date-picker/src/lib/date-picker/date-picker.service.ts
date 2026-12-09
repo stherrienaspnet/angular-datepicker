@@ -45,7 +45,7 @@ export class DatePickerService {
       ...this.utilsService.clearUndefined(config)
     };
 
-    this.utilsService.convertPropsToDayjs(_config, _config.format, ['min', 'max']);
+    this.utilsService.convertPropsToDayjs(_config, _config.format!, ['min', 'max']);
 
     if (config && config.allowMultiSelect && config.closeOnSelect === undefined) {
       _config.closeOnSelect = false;
@@ -104,7 +104,7 @@ export class DatePickerService {
     value = value ? value : '';
     const datesStrArr: string[] = this.utilsService.datesStringToStringArray(value);
 
-    return datesStrArr.every(date => this.utilsService.isDateValid(date, config.format));
+    return datesStrArr.every(date => this.utilsService.isDateValid(date, config.format!));
   }
 
   // todo:: add unit tests

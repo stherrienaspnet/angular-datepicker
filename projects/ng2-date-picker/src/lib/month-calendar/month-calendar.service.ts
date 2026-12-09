@@ -33,20 +33,21 @@ export class MonthCalendarService {
     };
 
     MonthCalendarService.validateConfig(_config);
-    this.utilsService.convertPropsToDayjs(_config, _config.format, ['min', 'max']);
+    this.utilsService.convertPropsToDayjs(_config, _config.format!, ['min', 'max']);
 
     return _config;
   }
 
-  generateYear(config: IMonthCalendarConfig, year: Dayjs, selected: Dayjs[] = null): IMonth[][] {
+  generateYear(config: IMonthCalendarConfig, year: Dayjs, selected: Dayjs[] | null = null): IMonth[][] {
     let index = year.startOf('year');
 
-    return this.utilsService.createArray(config.numOfMonthRows).map(() => {
-      return this.utilsService.createArray(12 / config.numOfMonthRows).map(() => {
+    const numOfMonthRows = config.numOfMonthRows!;
+    return this.utilsService.createArray(numOfMonthRows).map(() => {
+      return this.utilsService.createArray(12 / numOfMonthRows).map(() => {
         const date = dayjsRef(index);
         const month = {
           date,
-          selected: !!selected.find(s => index.isSame(s, 'month')),
+          selected: !!selected!.find(s => index.isSame(s, 'month')),
           currentMonth: index.isSame(dayjsRef(), 'month'),
           disabled: this.isMonthDisabled(date, config),
           text: this.getMonthBtnText(config, date)
@@ -71,11 +72,11 @@ export class MonthCalendarService {
     return !!(config.max && date.isAfter(config.max, 'month'));
   }
 
-  shouldShowLeft(min: Dayjs, currentMonthView: Dayjs): boolean {
+  shouldShowLeft(min: Dayjs | null | undefined, currentMonthView: Dayjs): boolean {
     return min ? min.isBefore(currentMonthView, 'year') : true;
   }
 
-  shouldShowRight(max: Dayjs, currentMonthView: Dayjs): boolean {
+  shouldShowRight(max: Dayjs | null | undefined, currentMonthView: Dayjs): boolean {
     return max ? max.isAfter(currentMonthView, 'year') : true;
   }
 
@@ -104,7 +105,8 @@ export class MonthCalendarService {
   }
 
   private static validateConfig(config: IMonthCalendarConfigInternal): void {
-    if (config.numOfMonthRows < 1 || config.numOfMonthRows > 12 || !Number.isInteger(12 / config.numOfMonthRows)) {
+    const numOfMonthRows = config.numOfMonthRows!;
+    if (numOfMonthRows < 1 || numOfMonthRows > 12 || !Number.isInteger(12 / numOfMonthRows)) {
       throw new Error('numOfMonthRows has to be between 1 - 12 and divide 12 to integer');
     }
   }

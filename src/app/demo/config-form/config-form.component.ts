@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
 import {UntypedFormControl} from '@angular/forms';
 import {ECalendarValue, IDatePickerConfig} from '../../../../projects/ng2-date-picker/src/public-api';
 import {Dayjs, dayjsRef as dayjs} from '../../../../projects/ng2-date-picker/src/lib/common/dayjs/dayjs.ref';
@@ -109,6 +109,7 @@ const DAY_TIME_CALENDAR_OPTION_KEYS = [
     selector: 'dp-config-form',
     templateUrl: './config-form.component.html',
     styleUrls: ['./config-form.component.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ConfigFormComponent implements OnInit {
@@ -128,7 +129,7 @@ export class ConfigFormComponent implements OnInit {
     'ss', 'sv', 'sw', 'ta', 'te', 'tet', 'th', 'tl-ph', 'tlh', 'tr', 'tzl',
     'tzm-latn', 'tzm', 'uk', 'ur', 'uz-latn', 'uz', 'vi', 'x-pseudo', 'yo', 'zh-cn', 'zh-hk', 'zh-tw'
   ];
-  readonly dateTypes: { name: string, value: ECalendarValue }[] = [
+  readonly dateTypes: { name: string, value: ECalendarValue | null }[] = [
     {
       name: 'Guess',
       value: null
@@ -151,10 +152,10 @@ export class ConfigFormComponent implements OnInit {
     }
   ];
 
-  localFormat: string;
+  localFormat!: string;
 
-  @Input() pickerMode: string;
-  @Input() config: IDatePickerConfig;
+  @Input() pickerMode!: string;
+  @Input() config!: IDatePickerConfig;
   @Input() localeVal: string = 'en';
 
   @Output() onDisplayDateChange = new EventEmitter<Dayjs | string>();
@@ -183,49 +184,49 @@ export class ConfigFormComponent implements OnInit {
   maxTimeValidation = new UntypedFormControl();
   placeholder = new UntypedFormControl('Select...');
 
-  format: UntypedFormControl;
-  locale: UntypedFormControl;
-  firstDayOfWeek: UntypedFormControl;
-  monthFormat: UntypedFormControl;
-  min: UntypedFormControl;
-  max: UntypedFormControl;
-  minTime: UntypedFormControl;
-  maxTime: UntypedFormControl;
-  allowMultiSelect: UntypedFormControl;
-  closeOnSelect: UntypedFormControl;
-  closeOnSelectDelay: UntypedFormControl;
-  openOnFocus: UntypedFormControl;
-  openOnClick: UntypedFormControl;
-  onOpenDelay: UntypedFormControl;
-  weekDayFormat: UntypedFormControl;
-  disableKeypress: UntypedFormControl;
-  drops: UntypedFormControl;
-  opens: UntypedFormControl;
-  hideInputContainer: UntypedFormControl;
-  showNearMonthDays: UntypedFormControl;
-  showWeekNumbers: UntypedFormControl;
-  enableMonthSelector: UntypedFormControl;
-  yearFormat: UntypedFormControl;
-  showGoToCurrent: UntypedFormControl;
-  hideOnOutsideClick: UntypedFormControl;
-  unSelectOnClick: UntypedFormControl;
-  dayBtnFormat: UntypedFormControl;
-  monthBtnFormat: UntypedFormControl;
-  hours12Format: UntypedFormControl;
-  hours24Format: UntypedFormControl;
-  meridiemFormat: UntypedFormControl;
-  minutesFormat: UntypedFormControl;
-  minutesInterval: UntypedFormControl;
-  secondsFormat: UntypedFormControl;
-  secondsInterval: UntypedFormControl;
-  showSeconds: UntypedFormControl;
-  showTwentyFourHours: UntypedFormControl;
-  timeSeparator: UntypedFormControl;
-  showMultipleYearsNavigation: UntypedFormControl;
-  multipleYearsNavigateBy: UntypedFormControl;
-  returnedValueType: UntypedFormControl;
-  closeOnEnter: UntypedFormControl;
-  numOfMonthRows: UntypedFormControl;
+  format!: UntypedFormControl;
+  locale!: UntypedFormControl;
+  firstDayOfWeek!: UntypedFormControl;
+  monthFormat!: UntypedFormControl;
+  min!: UntypedFormControl;
+  max!: UntypedFormControl;
+  minTime!: UntypedFormControl;
+  maxTime!: UntypedFormControl;
+  allowMultiSelect!: UntypedFormControl;
+  closeOnSelect!: UntypedFormControl;
+  closeOnSelectDelay!: UntypedFormControl;
+  openOnFocus!: UntypedFormControl;
+  openOnClick!: UntypedFormControl;
+  onOpenDelay!: UntypedFormControl;
+  weekDayFormat!: UntypedFormControl;
+  disableKeypress!: UntypedFormControl;
+  drops!: UntypedFormControl;
+  opens!: UntypedFormControl;
+  hideInputContainer!: UntypedFormControl;
+  showNearMonthDays!: UntypedFormControl;
+  showWeekNumbers!: UntypedFormControl;
+  enableMonthSelector!: UntypedFormControl;
+  yearFormat!: UntypedFormControl;
+  showGoToCurrent!: UntypedFormControl;
+  hideOnOutsideClick!: UntypedFormControl;
+  unSelectOnClick!: UntypedFormControl;
+  dayBtnFormat!: UntypedFormControl;
+  monthBtnFormat!: UntypedFormControl;
+  hours12Format!: UntypedFormControl;
+  hours24Format!: UntypedFormControl;
+  meridiemFormat!: UntypedFormControl;
+  minutesFormat!: UntypedFormControl;
+  minutesInterval!: UntypedFormControl;
+  secondsFormat!: UntypedFormControl;
+  secondsInterval!: UntypedFormControl;
+  showSeconds!: UntypedFormControl;
+  showTwentyFourHours!: UntypedFormControl;
+  timeSeparator!: UntypedFormControl;
+  showMultipleYearsNavigation!: UntypedFormControl;
+  multipleYearsNavigateBy!: UntypedFormControl;
+  returnedValueType!: UntypedFormControl;
+  closeOnEnter!: UntypedFormControl;
+  numOfMonthRows!: UntypedFormControl;
 
   ngOnInit() {
     this.localFormat = ConfigFormComponent.getDefaultFormatByMode(this.pickerMode);
@@ -633,6 +634,7 @@ export class ConfigFormComponent implements OnInit {
   private static getDefaultFormatByMode(mode: string): string {
     switch (mode) {
       case 'daytimePicker':
+      case 'daytime':
       case 'daytimeInline':
         return 'DD-MM-YYYY HH:mm:ss';
       case 'dayPicker':
@@ -647,6 +649,8 @@ export class ConfigFormComponent implements OnInit {
       case 'timeInline':
       case 'timeDirective':
         return 'HH:mm:ss';
+      default:
+        throw new Error(`Unsupported picker mode: ${mode}`);
     }
   }
 }

@@ -3,7 +3,6 @@ import {IDatePickerDirectiveConfig} from './date-picker-directive-config.model';
 import {IDpDayPickerApi} from './date-picker.api';
 import {DatePickerComponent} from './date-picker.component';
 import {
-  ComponentFactoryResolver,
   Directive,
   ElementRef,
   EventEmitter,
@@ -36,17 +35,16 @@ export class DatePickerDirective implements OnInit {
   @Output() onLeftNav: EventEmitter<INavEvent> = new EventEmitter();
   @Output() onRightNav: EventEmitter<INavEvent> = new EventEmitter();
   @Output() onSelect: EventEmitter<ISelectionEvent> = new EventEmitter();
-  datePicker: DatePickerComponent;
-  api: IDpDayPickerApi;
+  datePicker!: DatePickerComponent;
+  api!: IDpDayPickerApi;
 
   constructor(public readonly viewContainerRef: ViewContainerRef,
               public readonly elemRef: ElementRef,
-              public readonly componentFactoryResolver: ComponentFactoryResolver,
               @Optional() public readonly formControl: NgControl,
               public readonly utilsService: UtilsService) {
   }
 
-  private _config: IDatePickerDirectiveConfig;
+  private _config!: IDatePickerDirectiveConfig;
 
   get config(): IDatePickerDirectiveConfig {
     return this._config;
@@ -62,7 +60,7 @@ export class DatePickerDirective implements OnInit {
     this.markForCheck();
   }
 
-  private _theme: string;
+  private _theme!: string;
 
   get theme(): string {
     return this._theme;
@@ -92,7 +90,7 @@ export class DatePickerDirective implements OnInit {
     this.markForCheck();
   }
 
-  private _minDate: SingleCalendarValue;
+  private _minDate!: SingleCalendarValue;
 
   get minDate(): SingleCalendarValue {
     return this._minDate;
@@ -108,7 +106,7 @@ export class DatePickerDirective implements OnInit {
     this.markForCheck();
   }
 
-  private _maxDate: SingleCalendarValue;
+  private _maxDate!: SingleCalendarValue;
 
   get maxDate(): SingleCalendarValue {
     return this._maxDate;
@@ -124,7 +122,7 @@ export class DatePickerDirective implements OnInit {
     this.markForCheck();
   }
 
-  private _minTime: SingleCalendarValue;
+  private _minTime!: SingleCalendarValue;
 
   get minTime(): SingleCalendarValue {
     return this._minTime;
@@ -140,7 +138,7 @@ export class DatePickerDirective implements OnInit {
     this.markForCheck();
   }
 
-  private _maxTime: SingleCalendarValue;
+  private _maxTime!: SingleCalendarValue;
 
   get maxTime(): SingleCalendarValue {
     return this._maxTime;
@@ -156,7 +154,7 @@ export class DatePickerDirective implements OnInit {
     this.markForCheck();
   }
 
-  private _displayDate: Dayjs | string;
+  private _displayDate!: Dayjs | string;
 
   get displayDate(): Dayjs | string {
     return this._displayDate;
@@ -178,8 +176,7 @@ export class DatePickerDirective implements OnInit {
   }
 
   createDatePicker(): DatePickerComponent {
-    const factory = this.componentFactoryResolver.resolveComponentFactory(DatePickerComponent);
-    return this.viewContainerRef.createComponent(factory).instance;
+    return this.viewContainerRef.createComponent(DatePickerComponent).instance;
   }
 
   attachModelToDatePicker() {
@@ -187,30 +184,36 @@ export class DatePickerDirective implements OnInit {
       return;
     }
 
-    this.datePicker.onViewDateChange(this.formControl.value);
+    const formControl = this.formControl;
+    const control = formControl.control;
+    if (!control) {
+      return;
+    }
 
-    this.formControl.valueChanges.subscribe((value) => {
+    this.datePicker.onViewDateChange(formControl.value);
+
+    formControl.valueChanges?.subscribe((value) => {
       if (value !== this.datePicker.inputElementValue) {
-        const strVal = this.utilsService.convertToString(value, this.datePicker.componentConfig.format);
+        const strVal = this.utilsService.convertToString(value, this.datePicker.componentConfig.format!);
         this.datePicker.onViewDateChange(strVal);
       }
     });
 
     let setup = true;
 
-    this.datePicker.registerOnChange((value, changedByInput) => {
+    this.datePicker.registerOnChange((value: CalendarValue, changedByInput: boolean) => {
       if (value) {
         const isMultiselectEmpty = setup && Array.isArray(value) && !value.length;
 
         if (!isMultiselectEmpty && !changedByInput) {
-          this.formControl.control.setValue(this.datePicker.inputElementValue);
+          control.setValue(this.datePicker.inputElementValue);
         }
       }
 
       const errors = this.datePicker.validateFn(value);
 
       if (!setup) {
-        this.formControl.control.markAsDirty({
+        control.markAsDirty({
           onlySelf: true
         });
       } else {
@@ -222,11 +225,11 @@ export class DatePickerDirective implements OnInit {
           const {given} = errors['format'];
           this.datePicker.inputElementValue = given;
           if (!changedByInput) {
-            this.formControl.control.setValue(given);
+            control.setValue(given);
           }
         }
 
-        this.formControl.control.setErrors(errors);
+        control.setErrors(errors);
       }
     });
   }

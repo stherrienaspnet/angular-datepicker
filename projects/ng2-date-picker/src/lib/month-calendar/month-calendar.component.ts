@@ -56,11 +56,11 @@ import {Dayjs, dayjsRef} from '../common/dayjs/dayjs.ref';
 })
 export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAccessor, Validator {
 
-  @Input() config: IMonthCalendarConfig;
-  @Input() displayDate: Dayjs | string;
-  @Input() minDate: Dayjs;
-  @Input() maxDate: Dayjs;
-  @HostBinding('class') @Input() theme: string;
+  @Input() config!: IMonthCalendarConfig;
+  @Input() displayDate!: Dayjs | string;
+  @Input() minDate!: Dayjs;
+  @Input() maxDate!: Dayjs;
+  @HostBinding('class') @Input() theme!: string;
   @Output() onSelect: EventEmitter<IMonth> = new EventEmitter();
   @Output() onNavHeaderBtnClick: EventEmitter<null> = new EventEmitter();
   @Output() onGoToCurrent: EventEmitter<void> = new EventEmitter();
@@ -69,17 +69,17 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
   @Output() onLeftSecondaryNav: EventEmitter<INavEvent> = new EventEmitter();
   @Output() onRightSecondaryNav: EventEmitter<INavEvent> = new EventEmitter();
   isInited: boolean = false;
-  componentConfig: IMonthCalendarConfigInternal;
-  yearMonths: IMonth[][];
-  inputValue: CalendarValue;
-  inputValueType: ECalendarValue;
-  validateFn: DateValidator;
+  componentConfig!: IMonthCalendarConfigInternal;
+  yearMonths!: IMonth[][];
+  inputValue!: CalendarValue;
+  inputValueType!: ECalendarValue;
+  validateFn!: DateValidator;
   _shouldShowCurrent: boolean = true;
-  navLabel: string;
-  showLeftNav: boolean;
-  showRightNav: boolean;
-  showSecondaryLeftNav: boolean;
-  showSecondaryRightNav: boolean;
+  navLabel!: string;
+  showLeftNav!: boolean;
+  showRightNav!: boolean;
+  showSecondaryLeftNav!: boolean;
+  showSecondaryRightNav!: boolean;
   api = {
     toggleCalendar: this.toggleCalendarMode.bind(this),
     moveCalendarTo: this.moveCalendarTo.bind(this)
@@ -90,7 +90,7 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
               public readonly cd: ChangeDetectorRef) {
   }
 
-  _selected: Dayjs[];
+  _selected!: Dayjs[];
 
   get selected(): Dayjs[] {
     return this._selected;
@@ -101,10 +101,10 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
     this.onChangeCallback(this.processOnChangeCallback(selected));
   }
 
-  _currentDateView: Dayjs;
+  _currentDateView!: Dayjs | null;
 
   get currentDateView(): Dayjs {
-    return this._currentDateView;
+    return this._currentDateView!;
   }
 
   set currentDateView(current: Dayjs) {
@@ -114,8 +114,8 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
     this.navLabel = this.monthCalendarService.getHeaderLabel(this.componentConfig, this.currentDateView);
     this.showLeftNav = this.monthCalendarService.shouldShowLeft(this.componentConfig.min, this._currentDateView);
     this.showRightNav = this.monthCalendarService.shouldShowRight(this.componentConfig.max, this.currentDateView);
-    this.showSecondaryLeftNav = this.componentConfig.showMultipleYearsNavigation && this.showLeftNav;
-    this.showSecondaryRightNav = this.componentConfig.showMultipleYearsNavigation && this.showRightNav;
+    this.showSecondaryLeftNav = !!this.componentConfig.showMultipleYearsNavigation && this.showLeftNav;
+    this.showSecondaryRightNav = !!this.componentConfig.showMultipleYearsNavigation && this.showRightNav;
   }
 
   ngOnInit(): void {
@@ -190,7 +190,7 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
 
   processOnChangeCallback(value: Dayjs[]): CalendarValue {
     return this.utilsService.convertFromDayjsArray(
-      this.componentConfig.format,
+      this.componentConfig.format!,
       value,
       this.componentConfig.returnedValueType || this.inputValueType
     );
@@ -199,7 +199,7 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
   initValidators(): void {
     this.validateFn = this.validateFn = this.utilsService.createValidator(
       {minDate: this.minDate, maxDate: this.maxDate},
-      this.componentConfig.format,
+      this.componentConfig.format!,
       'month'
     );
 
@@ -212,7 +212,7 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
     }
 
     this.selected = this.utilsService
-      .updateSelected(this.componentConfig.allowMultiSelect, this.selected, month, 'month');
+      .updateSelected(!!this.componentConfig.allowMultiSelect, this.selected, month, 'month');
     this.yearMonths = this.monthCalendarService
       .generateYear(this.componentConfig, this.currentDateView, this.selected);
     this.onSelect.emit(month);
@@ -227,12 +227,13 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
   }
 
   onLeftSecondaryNavClick(): void {
-    let navigateBy = this.componentConfig.multipleYearsNavigateBy;
-    const isOutsideRange = this.componentConfig.min &&
-      this.currentDateView.year() - this.componentConfig.min.year() < navigateBy;
+    let navigateBy = this.componentConfig.multipleYearsNavigateBy!;
+    const min = this.componentConfig.min;
+    const isOutsideRange = !!min &&
+      this.currentDateView.year() - min.year() < navigateBy;
 
-    if (isOutsideRange) {
-      navigateBy = this.currentDateView.year() - this.componentConfig.min.year();
+    if (isOutsideRange && min) {
+      navigateBy = this.currentDateView.year() - min.year();
     }
 
     const from = dayjsRef(this.currentDateView.toDate());
@@ -249,12 +250,13 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
   }
 
   onRightSecondaryNavClick(): void {
-    let navigateBy = this.componentConfig.multipleYearsNavigateBy;
-    const isOutsideRange = this.componentConfig.max &&
-      this.componentConfig.max.year() - this.currentDateView.year() < navigateBy;
+    let navigateBy = this.componentConfig.multipleYearsNavigateBy!;
+    const max = this.componentConfig.max;
+    const isOutsideRange = !!max &&
+      max.year() - this.currentDateView.year() < navigateBy;
 
-    if (isOutsideRange) {
-      navigateBy = this.componentConfig.max.year() - this.currentDateView.year();
+    if (isOutsideRange && max) {
+      navigateBy = max.year() - this.currentDateView.year();
     }
 
     const from = dayjsRef(this.currentDateView.toDate());
@@ -297,7 +299,7 @@ export class MonthCalendarComponent implements OnInit, OnChanges, ControlValueAc
 
   moveCalendarTo(to: SingleCalendarValue): void {
     if (to) {
-      this.currentDateView = this.utilsService.convertToDayjs(to, this.componentConfig.format);
+      this.currentDateView = this.utilsService.convertToDayjs(to, this.componentConfig.format!);
       this.cd.markForCheck();
     }
   }

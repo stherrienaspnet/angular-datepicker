@@ -1,3 +1,3 @@
 import {CalendarValue} from './calendar-value';
 
-export type DateValidator = (inputVal: CalendarValue) => {[key: string]: any};
+export type DateValidator = (inputVal: CalendarValue) => {[key: string]: any} | null;

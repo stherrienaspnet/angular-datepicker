@@ -1,6 +1,6 @@
 import {UtilsService} from '../common/services/utils/utils.service';
 import {DatePickerDirective} from './date-picker.directive';
-import {Component, ViewChild} from '@angular/core';
+import {Component, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {ComponentFixture, inject, TestBed} from '@angular/core/testing';
 import {DpDatePickerModule} from '../date-picker.module';
@@ -8,6 +8,7 @@ import {IDatePickerDirectiveConfig} from './date-picker-directive-config.model';
 
 @Component({
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 class TestComponent {
@@ -16,10 +17,11 @@ class TestComponent {
 @Component({
   template: '<input [dpDayPicker]="config" [formControl]="control">',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DpDatePickerModule, ReactiveFormsModule]
 })
 class DirectiveHostComponent {
-  @ViewChild(DatePickerDirective) directive: DatePickerDirective;
+  @ViewChild(DatePickerDirective) directive!: DatePickerDirective;
   config: IDatePickerDirectiveConfig = {
     format: 'DD-MM-YYYY',
     disableKeypress: true
@@ -35,7 +37,7 @@ describe('Directive: DpDayPicker', () => {
     });
   });
 
-  const directive = new DatePickerDirective(null, null, null, null, null);
+  const directive = new DatePickerDirective(null!, null!, null!, null!);
 
   it('should create an instance', () => {
     expect(directive).toBeTruthy();
@@ -53,12 +55,12 @@ describe('Directive: DpDayPicker', () => {
     const inputElement = root.querySelector('input');
 
     const wrapperElement = service.closestParent(inputElement, '.wrapper');
-    expect(wrapperElement.tagName).toBe('SPAN');
-    expect(wrapperElement.className).toBe('wrapper');
+    expect(wrapperElement!.tagName).toBe('SPAN');
+    expect(wrapperElement!.className).toBe('wrapper');
 
     const topElement = service.closestParent(inputElement, '#top');
-    expect(topElement.tagName).toBe('DIV');
-    expect(topElement.id).toBe('top');
+    expect(topElement!.tagName).toBe('DIV');
+    expect(topElement!.id).toBe('top');
 
     const notFoundElement = service.closestParent(inputElement, '.notFound');
     expect(notFoundElement).toBeUndefined();

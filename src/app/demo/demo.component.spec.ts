@@ -43,7 +43,7 @@ describe('Component: Demo', () => {
     component.config = {...component.config, format: 'DD-MM-YYYY'};
     fixture.detectChanges();
 
-    const control = component.formGroup.get('datePicker');
+    const control = component.formGroup.get('datePicker')!;
     expect(control.errors).toEqual({required: true});
 
     component.validationMinDate = dayjsRef('10-10-2024', 'DD-MM-YYYY');

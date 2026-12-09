@@ -41,39 +41,39 @@ export class TimeSelectService {
   }
 
   getTimeFormat(config: ITimeSelectConfigInternal): string {
-    return (config.showTwentyFourHours ? config.hours24Format : config.hours12Format)
-      + config.timeSeparator + config.minutesFormat
-      + (config.showSeconds ? (config.timeSeparator + config.secondsFormat) : '')
-      + (config.showTwentyFourHours ? '' : ' ' + config.meridiemFormat);
+    return (config.showTwentyFourHours ? config.hours24Format! : config.hours12Format!)
+      + config.timeSeparator! + config.minutesFormat!
+      + (config.showSeconds ? (config.timeSeparator! + config.secondsFormat!) : '')
+      + (config.showTwentyFourHours ? '' : ' ' + config.meridiemFormat!);
   }
 
   getHours(config: ITimeSelectConfigInternal, t: Dayjs | null): string {
     const time = t || dayjsRef();
-    return time && time.format(config.showTwentyFourHours ? config.hours24Format : config.hours12Format);
+    return time && time.format(config.showTwentyFourHours ? config.hours24Format! : config.hours12Format!);
   }
 
   getMinutes(config: ITimeSelectConfigInternal, t: Dayjs | null): string {
     const time = t || dayjsRef();
-    return time && time.format(config.minutesFormat);
+    return time && time.format(config.minutesFormat!);
   }
 
   getSeconds(config: ITimeSelectConfigInternal, t: Dayjs | null): string {
     const time = t || dayjsRef();
-    return time && time.format(config.secondsFormat);
+    return time && time.format(config.secondsFormat!);
   }
 
   getMeridiem(config: ITimeSelectConfigInternal, time: Dayjs): string {
-    return time && time.format(config.meridiemFormat);
+    return time && time.format(config.meridiemFormat!);
   }
 
   decrease(config: ITimeSelectConfigInternal, time: Dayjs, unit: TimeUnit): Dayjs {
     let amount: number = 1;
     switch (unit) {
       case 'minute':
-        amount = config.minutesInterval;
+        amount = config.minutesInterval!;
         break;
       case 'second':
-        amount = config.secondsInterval;
+        amount = config.secondsInterval!;
         break;
     }
     return time.subtract(amount, unit);
@@ -83,10 +83,10 @@ export class TimeSelectService {
     let amount: number = 1;
     switch (unit) {
       case 'minute':
-        amount = config.minutesInterval;
+        amount = config.minutesInterval!;
         break;
       case 'second':
-        amount = config.secondsInterval;
+        amount = config.secondsInterval!;
         break;
     }
     return time.add(amount, unit);

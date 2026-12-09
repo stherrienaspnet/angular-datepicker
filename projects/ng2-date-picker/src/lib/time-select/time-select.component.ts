@@ -56,30 +56,30 @@ import {Dayjs, dayjsRef} from '../common/dayjs/dayjs.ref';
 })
 export class TimeSelectComponent implements OnInit, OnChanges, ControlValueAccessor, Validator {
 
-  @Input() config: ITimeSelectConfig;
-  @Input() displayDate: SingleCalendarValue;
-  @Input() minDate: SingleCalendarValue;
-  @Input() maxDate: SingleCalendarValue;
-  @Input() minTime: SingleCalendarValue;
-  @Input() maxTime: SingleCalendarValue;
-  @HostBinding('class') @Input() theme: string;
+  @Input() config!: ITimeSelectConfig;
+  @Input() displayDate!: SingleCalendarValue;
+  @Input() minDate!: SingleCalendarValue;
+  @Input() maxDate!: SingleCalendarValue;
+  @Input() minTime!: SingleCalendarValue;
+  @Input() maxTime!: SingleCalendarValue;
+  @HostBinding('class') @Input() theme!: string;
   @Output() onChange: EventEmitter<IDate> = new EventEmitter();
   isInited: boolean = false;
-  componentConfig: ITimeSelectConfigInternal;
-  inputValue: CalendarValue;
-  inputValueType: ECalendarValue;
-  validateFn: DateValidator;
-  hours: string;
-  minutes: string;
-  seconds: string;
-  meridiem: string;
-  showDecHour: boolean;
-  showDecMinute: boolean;
-  showDecSecond: boolean;
-  showIncHour: boolean;
-  showIncMinute: boolean;
-  showIncSecond: boolean;
-  showToggleMeridiem: boolean;
+  componentConfig!: ITimeSelectConfigInternal;
+  inputValue!: CalendarValue;
+  inputValueType!: ECalendarValue;
+  validateFn!: DateValidator;
+  hours!: string;
+  minutes!: string;
+  seconds!: string;
+  meridiem!: string;
+  showDecHour!: boolean;
+  showDecMinute!: boolean;
+  showDecSecond!: boolean;
+  showIncHour!: boolean;
+  showIncMinute!: boolean;
+  showIncSecond!: boolean;
+  showToggleMeridiem!: boolean;
   api = {
     triggerChange: this.emitChange.bind(this)
   };
@@ -89,7 +89,7 @@ export class TimeSelectComponent implements OnInit, OnChanges, ControlValueAcces
               public readonly cd: ChangeDetectorRef) {
   }
 
-  _selected: Dayjs;
+  _selected!: Dayjs;
 
   get selected(): Dayjs {
     return this._selected;

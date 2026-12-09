@@ -40,7 +40,7 @@ describe('Component: DayCalendarComponent', () => {
 
   describe('should have the right CSS classes for', () => {
     const defaultDay: IDay = {
-      date: undefined,
+      date: dayjsRef(),
       selected: false,
       currentMonth: false,
       prevMonth: false,

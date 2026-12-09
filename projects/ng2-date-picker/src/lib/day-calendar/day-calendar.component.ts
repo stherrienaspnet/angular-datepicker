@@ -60,11 +60,11 @@ import {dayjsRef} from '../common/dayjs/dayjs.ref';
 })
 export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAccessor, Validator {
 
-  @Input() config: IDayCalendarConfig;
-  @Input() displayDate: SingleCalendarValue;
-  @Input() minDate: Dayjs;
-  @Input() maxDate: Dayjs;
-  @HostBinding('class') @Input() theme: string;
+  @Input() config!: IDayCalendarConfig;
+  @Input() displayDate!: SingleCalendarValue;
+  @Input() minDate!: Dayjs;
+  @Input() maxDate!: Dayjs;
+  @HostBinding('class') @Input() theme!: string;
   @Output() onSelect: EventEmitter<IDay> = new EventEmitter();
   @Output() onMonthSelect: EventEmitter<IMonth> = new EventEmitter();
   @Output() onNavHeaderBtnClick: EventEmitter<ECalendarMode> = new EventEmitter();
@@ -73,18 +73,18 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
   @Output() onRightNav: EventEmitter<INavEvent> = new EventEmitter();
   CalendarMode = ECalendarMode;
   isInited: boolean = false;
-  componentConfig: IDayCalendarConfigInternal;
-  weeks: IDay[][];
-  weekdays: Dayjs[];
-  inputValue: CalendarValue;
-  inputValueType: ECalendarValue;
-  validateFn: DateValidator;
+  componentConfig!: IDayCalendarConfigInternal;
+  weeks!: IDay[][];
+  weekdays!: Dayjs[];
+  inputValue!: CalendarValue;
+  inputValueType!: ECalendarValue;
+  validateFn!: DateValidator;
   currentCalendarMode: ECalendarMode = ECalendarMode.Day;
-  monthCalendarConfig: IMonthCalendarConfig;
+  monthCalendarConfig!: IMonthCalendarConfig;
   _shouldShowCurrent: boolean = true;
-  navLabel: string;
-  showLeftNav: boolean;
-  showRightNav: boolean;
+  navLabel!: string;
+  showLeftNav!: boolean;
+  showRightNav!: boolean;
   api = {
     moveCalendarsBy: this.moveCalendarsBy.bind(this),
     moveCalendarTo: this.moveCalendarTo.bind(this),
@@ -96,7 +96,7 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
               public readonly cd: ChangeDetectorRef) {
   }
 
-  _selected: Dayjs[];
+  _selected!: Dayjs[];
 
   get selected(): Dayjs[] {
     return this._selected;
@@ -107,10 +107,10 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
     this.onChangeCallback(this.processOnChangeCallback(selected));
   }
 
-  _currentDateView: Dayjs;
+  _currentDateView!: Dayjs | null;
 
   get currentDateView(): Dayjs {
-    return this._currentDateView;
+    return this._currentDateView!;
   }
 
   set currentDateView(current: Dayjs) {
@@ -133,7 +133,7 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
     this.componentConfig = this.dayCalendarService.getConfig(this.config);
     this.selected = this.selected || [];
     this.currentDateView = this.displayDate
-      ? this.utilsService.convertToDayjs(this.displayDate, this.componentConfig.format)
+      ? this.utilsService.convertToDayjs(this.displayDate, this.componentConfig.format!)
       : this.utilsService
         .getDefaultDisplayDate(
           this.currentDateView,
@@ -142,7 +142,7 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
           this.componentConfig.min
         );
     this.weekdays = this.dayCalendarService
-      .generateWeekdays(this.componentConfig.firstDayOfWeek);
+      .generateWeekdays(this.componentConfig.firstDayOfWeek!);
     this.inputValueType = this.utilsService.getInputType(this.inputValue, this.componentConfig.allowMultiSelect);
     this.monthCalendarConfig = this.dayCalendarService.getMonthCalendarConfig(this.componentConfig);
     this._shouldShowCurrent = this.shouldShowCurrent();
@@ -199,7 +199,7 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
 
   processOnChangeCallback(value: Dayjs[]): CalendarValue {
     return this.utilsService.convertFromDayjsArray(
-      this.componentConfig.format,
+      this.componentConfig.format!,
       value,
       this.componentConfig.returnedValueType || this.inputValueType
     );
@@ -208,7 +208,7 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
   initValidators() {
     this.validateFn = this.utilsService.createValidator(
       {minDate: this.minDate, maxDate: this.maxDate},
-      this.componentConfig.format,
+      this.componentConfig.format!,
       'day'
     );
 
@@ -221,7 +221,7 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
     }
 
     this.selected = this.utilsService
-      .updateSelected(this.componentConfig.allowMultiSelect, this.selected, day);
+      .updateSelected(!!this.componentConfig.allowMultiSelect, this.selected, day);
     this.weeks = this.dayCalendarService
       .generateMonthArray(this.componentConfig, this.currentDateView, this.selected);
     this.onSelect.emit(day);
@@ -234,10 +234,10 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
   getDayBtnCssClass(day: IDay): { [klass: string]: boolean } {
     const cssClasses: { [klass: string]: boolean } = {
       'dp-selected': day.selected,
-      'dp-current-month': day.currentMonth,
-      'dp-prev-month': day.prevMonth,
-      'dp-next-month': day.nextMonth,
-      'dp-current-day': day.currentDay
+      'dp-current-month': !!day.currentMonth,
+      'dp-prev-month': !!day.prevMonth,
+      'dp-next-month': !!day.nextMonth,
+      'dp-current-day': !!day.currentDay
     };
     const customCssClass: string = this.dayCalendarService.getDayBtnCssClass(this.componentConfig, day.date);
     if (customCssClass) {
@@ -282,7 +282,7 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
       return this.componentConfig.weekDayFormatter(weekday.day());
     }
 
-    return weekday.format(this.componentConfig.weekDayFormat);
+    return weekday.format(this.componentConfig.weekDayFormat!);
   }
 
   toggleCalendarMode(mode: ECalendarMode) {
@@ -307,7 +307,7 @@ export class DayCalendarComponent implements OnInit, OnChanges, ControlValueAcce
 
   moveCalendarTo(to: SingleCalendarValue) {
     if (to) {
-      this.currentDateView = this.utilsService.convertToDayjs(to, this.componentConfig.format);
+      this.currentDateView = this.utilsService.convertToDayjs(to, this.componentConfig.format!);
     }
 
     this.cd.markForCheck();

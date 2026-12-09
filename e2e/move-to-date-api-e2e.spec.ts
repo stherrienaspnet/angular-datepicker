@@ -20,7 +20,7 @@ test.describe('Move to date api', () => {
       await po.moveCalendarTo().click();
 
       if (isPicker) {
-        await input.click();
+        await input!.click();
       }
 
       await expect(await cont.textContent()).toContain('1987');

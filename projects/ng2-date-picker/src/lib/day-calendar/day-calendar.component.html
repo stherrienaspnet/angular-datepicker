@@ -5,7 +5,7 @@
       (onLabelClick)="toggleCalendarMode(CalendarMode.Month)"
       (onLeftNav)="onLeftNavClick()"
       (onRightNav)="onRightNavClick()"
-      [isLabelClickable]="componentConfig.enableMonthSelector"
+      [isLabelClickable]="!!componentConfig.enableMonthSelector"
       [label]="navLabel"
       [showGoToCurrent]="_shouldShowCurrent"
       [showLeftNav]="showLeftNav"
@@ -55,7 +55,7 @@
     (onRightSecondaryNav)="onMonthCalendarSecondaryRightClick($event)"
     (onSelect)="monthSelected($event)"
     [config]="monthCalendarConfig"
-    [displayDate]="_currentDateView"
+    [displayDate]="currentDateView"
     [ngModel]="_selected"
     [theme]="theme">
   </dp-month-calendar>

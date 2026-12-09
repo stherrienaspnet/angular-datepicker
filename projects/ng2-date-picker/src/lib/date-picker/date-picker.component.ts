@@ -83,16 +83,16 @@ export class DatePickerComponent implements OnChanges,
                                             Validator,
                                             OnDestroy {
   isInitialized: boolean = false;
-  @Input() config: IDatePickerConfig;
+  @Input() config!: IDatePickerConfig;
   @Input() mode: CalendarMode = 'day';
   @Input() placeholder: string = '';
   @Input() disabled: boolean = false;
-  @Input() displayDate: Dayjs | string;
-  @HostBinding('class') @Input() theme: string;
-  @Input() minDate: SingleCalendarValue;
-  @Input() maxDate: SingleCalendarValue;
-  @Input() minTime: SingleCalendarValue;
-  @Input() maxTime: SingleCalendarValue;
+  @Input() displayDate!: Dayjs | string;
+  @HostBinding('class') @Input() theme!: string;
+  @Input() minDate!: SingleCalendarValue;
+  @Input() maxDate!: SingleCalendarValue;
+  @Input() minTime!: SingleCalendarValue;
+  @Input() maxTime!: SingleCalendarValue;
   @Output() open = new EventEmitter<void>();
   @Output() close = new EventEmitter<void>();
   @Output() onChange = new EventEmitter<CalendarValue>();
@@ -100,32 +100,32 @@ export class DatePickerComponent implements OnChanges,
   @Output() onLeftNav = new EventEmitter<INavEvent>();
   @Output() onRightNav = new EventEmitter<INavEvent>();
   @Output() onSelect = new EventEmitter<ISelectionEvent>();
-  @ViewChild('container') calendarContainer: ElementRef;
-  @ViewChild('dayCalendar') dayCalendarRef: DayCalendarComponent;
-  @ViewChild('monthCalendar') monthCalendarRef: MonthCalendarComponent;
-  @ViewChild('daytimeCalendar') dayTimeCalendarRef: DayTimeCalendarComponent;
-  @ViewChild('timeSelect') timeSelectRef: TimeSelectComponent;
-  @ViewChild('inputElement') inputElement: ElementRef<HTMLInputElement>;
-  componentConfig: IDatePickerConfigInternal;
-  dayCalendarConfig: IDayCalendarConfig;
-  dayTimeCalendarConfig: IDayTimeCalendarConfig;
-  timeSelectConfig: ITimeSelectConfig;
-  inputValue: CalendarValue;
+  @ViewChild('container') calendarContainer!: ElementRef;
+  @ViewChild('dayCalendar') dayCalendarRef!: DayCalendarComponent;
+  @ViewChild('monthCalendar') monthCalendarRef!: MonthCalendarComponent;
+  @ViewChild('daytimeCalendar') dayTimeCalendarRef!: DayTimeCalendarComponent;
+  @ViewChild('timeSelect') timeSelectRef!: TimeSelectComponent;
+  @ViewChild('inputElement') inputElement!: ElementRef<HTMLInputElement>;
+  componentConfig!: IDatePickerConfigInternal;
+  dayCalendarConfig!: IDayCalendarConfig;
+  dayTimeCalendarConfig!: IDayTimeCalendarConfig;
+  timeSelectConfig!: ITimeSelectConfig;
+  inputValue!: CalendarValue;
   isFocusedTrigger = false;
-  inputElementValue: string;
-  calendarWrapper: HTMLElement;
-  appendToElement: HTMLElement;
+  inputElementValue!: string;
+  calendarWrapper!: HTMLElement;
+  appendToElement!: HTMLElement;
   handleInnerElementClickUnlisteners: Function[] = [];
   globalListenersUnlisteners: Function[] = [];
-  validateFn: DateValidator;
+  validateFn!: DateValidator;
   api: IDpDayPickerApi = {
     open: this.showCalendars.bind(this),
     close: this.hideCalendar.bind(this),
     moveCalendarTo: this.moveCalendarTo.bind(this)
   };
   selectEvent = SelectEvent;
-  origin: ElementRef | HTMLElement;
-  private onOpenDelayTimeoutHandler;
+  origin!: ElementRef | HTMLElement | null;
+  private onOpenDelayTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly dayPickerService: DatePickerService,
               private readonly elemRef: ElementRef,
@@ -135,11 +135,11 @@ export class DatePickerComponent implements OnChanges,
   }
 
   get openOnFocus(): boolean {
-    return this.componentConfig.openOnFocus;
+    return !!this.componentConfig.openOnFocus;
   }
 
   get openOnClick(): boolean {
-    return this.componentConfig.openOnClick;
+    return !!this.componentConfig.openOnClick;
   }
 
   areCalendarsShown: boolean = false;
@@ -153,14 +153,14 @@ export class DatePickerComponent implements OnChanges,
   set selected(selected: Dayjs[]) {
     this._selected = selected;
     this.inputElementValue = (<string[]>this.utilsService
-      .convertFromDayjsArray(this.componentConfig.format, selected, ECalendarValue.StringArr))
+      .convertFromDayjsArray(this.componentConfig.format!, selected, ECalendarValue.StringArr))
       .join(' | ');
     const val = this.processOnChangeCallback(selected);
     this.onChangeCallback(val, false);
     this.onChange.emit(val);
   }
 
-  _currentDateView: Dayjs;
+  _currentDateView!: Dayjs;
   overlayPosition: ConnectionPositionPair[] | undefined;
 
   get currentDateView(): Dayjs {
@@ -236,7 +236,7 @@ export class DatePickerComponent implements OnChanges,
   onTouchedCallback() {
   }
 
-  validate(formControl: UntypedFormControl): ValidationErrors {
+  validate(formControl: UntypedFormControl): ValidationErrors | null {
     return this.validateFn(formControl.value);
   }
 
@@ -245,7 +245,7 @@ export class DatePickerComponent implements OnChanges,
       return selected;
     } else {
       return this.utilsService.convertFromDayjsArray(
-        this.componentConfig.format,
+        this.componentConfig.format!,
         selected,
         this.componentConfig.returnedValueType || this.utilsService.getInputType(this.inputValue, this.componentConfig.allowMultiSelect)
       );
@@ -259,7 +259,7 @@ export class DatePickerComponent implements OnChanges,
         maxDate: this.maxDate,
         minTime: this.minTime,
         maxTime: this.maxTime
-      }, this.componentConfig.format, this.mode);
+      }, this.componentConfig.format!, this.mode);
 
     this.onChangeCallback(this.processOnChangeCallback(this.selected), false);
   }
@@ -283,7 +283,7 @@ export class DatePickerComponent implements OnChanges,
   init(): void {
     this.componentConfig = this.dayPickerService.getConfig(this.config, this.mode);
     this.currentDateView = this.displayDate
-      ? this.utilsService.convertToDayjs(this.displayDate, this.componentConfig.format)
+      ? this.utilsService.convertToDayjs(this.displayDate, this.componentConfig.format!)
       : this.utilsService
         .getDefaultDisplayDate(
           this.currentDateView,
@@ -346,7 +346,7 @@ export class DatePickerComponent implements OnChanges,
   }
 
   onViewDateChange(value: CalendarValue): void {
-    const strVal = value ? this.utilsService.convertToString(value, this.componentConfig.format) : '';
+    const strVal = value ? this.utilsService.convertToString(value, this.componentConfig.format!) : '';
     if (this.dayPickerService.isValidInputDateValue(strVal, this.componentConfig)) {
       this.selected = this.dayPickerService.convertInputValueToDayjsArray(strVal, this.componentConfig);
       this.currentDateView = this.selected.length
@@ -365,14 +365,14 @@ export class DatePickerComponent implements OnChanges,
       })
     } else {
       this._selected = this.utilsService
-        .getValidDayjsArray(strVal, this.componentConfig.format);
+        .getValidDayjsArray(strVal, this.componentConfig.format!);
       this.onChangeCallback(this.processOnChangeCallback(strVal), true);
     }
   }
 
   dateSelected(date: IDate, granularity: UnitType, type: SelectEvent, ignoreClose?: boolean): void {
     this.selected = this.utilsService
-      .updateSelected(this.componentConfig.allowMultiSelect, this.selected, date, granularity);
+      .updateSelected(!!this.componentConfig.allowMultiSelect, this.selected, date, granularity);
     if (!ignoreClose) {
       this.onDateClick();
     }
@@ -401,7 +401,7 @@ export class DatePickerComponent implements OnChanges,
   }
 
   moveCalendarTo(date: SingleCalendarValue): void {
-    this.currentDateView = this.utilsService.convertToDayjs(date, this.componentConfig.format);
+    this.currentDateView = this.utilsService.convertToDayjs(date, this.componentConfig.format!);
   }
 
   onLeftNavClick(change: INavEvent): void {

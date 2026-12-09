@@ -16,7 +16,7 @@ test.describe('dpDayPicker timePicker', () => {
   });
 
   test('should make sure unSelectOnClick feature works as expected for day calendar', async () => {
-    const dayRunner = async (menuItem: Locator, input: Locator, isPicker: boolean) => {
+    const dayRunner = async (menuItem: Locator, input: Locator | null, isPicker: boolean) => {
       const date = dayjs().date(15);
       const dayClick = async () => {
         if (isPicker) {
@@ -31,8 +31,8 @@ test.describe('dpDayPicker timePicker', () => {
 
       if (isPicker) {
         await po.noCloseOnSelect().click();
-        await po.clearInput(input);
-        await input.click();
+        await po.clearInput(input!);
+        await input!.click();
       } else {
         await dayClick();
         await dayClick();
@@ -48,7 +48,7 @@ test.describe('dpDayPicker timePicker', () => {
       await po.disableUnselectSelected().click();
 
       if (isPicker) {
-        await input.click();
+        await input!.click();
       }
 
       await dayClick();
@@ -61,7 +61,7 @@ test.describe('dpDayPicker timePicker', () => {
       await po.enableUnselectSelected().click();
 
       if (isPicker) {
-        await input.click();
+        await input!.click();
       }
 
       await dayClick();
@@ -74,7 +74,7 @@ test.describe('dpDayPicker timePicker', () => {
   });
 
   test('should make sure unSelectOnClick feature works as expected for month calendar', async () => {
-    const monthRunner = async (menuItem: Locator, input: Locator, isPicker: boolean) => {
+    const monthRunner = async (menuItem: Locator, input: Locator | null, isPicker: boolean) => {
       const date = dayjs();
       const monthClick = async () => {
         if (isPicker) {
@@ -89,8 +89,8 @@ test.describe('dpDayPicker timePicker', () => {
 
       if (isPicker) {
         await po.noCloseOnSelect().click();
-        await po.clearInput(input);
-        await input.click();
+        await po.clearInput(input!);
+        await input!.click();
       } else {
         await po.clickOnMonthButtonInline(date.format('MMM'));
       }
@@ -104,7 +104,7 @@ test.describe('dpDayPicker timePicker', () => {
       await po.disableUnselectSelected().click();
 
       if (isPicker) {
-        await input.click();
+        await input!.click();
       }
 
       await monthClick();
@@ -117,7 +117,7 @@ test.describe('dpDayPicker timePicker', () => {
       await po.enableUnselectSelected().click();
 
       if (isPicker) {
-        await input.click();
+        await input!.click();
       }
 
       await monthClick();

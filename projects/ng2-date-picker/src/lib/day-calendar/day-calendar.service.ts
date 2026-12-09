@@ -34,7 +34,7 @@ export class DayCalendarService {
       ...this.utilsService.clearUndefined(config)
     };
 
-    this.utilsService.convertPropsToDayjs(_config, _config.format, ['min', 'max']);
+    this.utilsService.convertPropsToDayjs(_config, _config.format!, ['min', 'max']);
 
     return _config as IDayCalendarConfigInternal;
   }
@@ -52,7 +52,7 @@ export class DayCalendarService {
   generateMonthArray(config: IDayCalendarConfigInternal, month: Dayjs, selected: Dayjs[]): IDay[][] {
     const parsedMonth = month.isValid() ? dayjsRef(month.toDate()) : dayjsRef();
     let monthArray: IDay[][] = [];
-    const firstDayOfWeekIndex = this.DAYS.indexOf(config.firstDayOfWeek);
+    const firstDayOfWeekIndex = this.DAYS.indexOf(config.firstDayOfWeek!);
     let firstDayOfBoard = parsedMonth.startOf('month');
 
     while (firstDayOfBoard.day() !== firstDayOfWeekIndex) {
@@ -141,12 +141,12 @@ export class DayCalendarService {
   }
 
   // todo:: add unit tests
-  shouldShowLeft(min: Dayjs, currentMonthView: Dayjs): boolean {
+  shouldShowLeft(min: Dayjs | null | undefined, currentMonthView: Dayjs): boolean {
     return min ? min.isBefore(currentMonthView, 'month') : true;
   }
 
   // todo:: add unit tests
-  shouldShowRight(max: Dayjs, currentMonthView: Dayjs): boolean {
+  shouldShowRight(max: Dayjs | null | undefined, currentMonthView: Dayjs): boolean {
     return max ? max.isAfter(currentMonthView, 'month') : true;
   }
 
@@ -185,7 +185,7 @@ export class DayCalendarService {
       return config.dayBtnFormatter(day);
     }
 
-    return day.format(config.dayBtnFormat);
+    return day.format(config.dayBtnFormat!);
   }
 
   getDayBtnCssClass(config: IDayCalendarConfigInternal, day: Dayjs): string {

@@ -29,12 +29,12 @@ export class DayTimeCalendarService {
       ...this.dayCalendarService.getConfig(config)
     };
 
-    this.utilsService.convertPropsToDayjs(_config, _config.format, ['min', 'max']);
+    this.utilsService.convertPropsToDayjs(_config, _config.format!, ['min', 'max']);
 
     return _config as IDayTimeCalendarConfigInternal;
   }
 
-  updateDay(current: Dayjs, day: Dayjs, config: IDayCalendarConfigInternal): Dayjs {
+  updateDay(current: Dayjs | null, day: Dayjs, config: IDayCalendarConfigInternal): Dayjs {
     const time = current ? current : dayjsRef();
     let updated = dayjsRef(day.format(DAY_FORMAT) + time.format(TIME_FORMAT), COMBINED_FORMAT);
 
@@ -51,7 +51,7 @@ export class DayTimeCalendarService {
     return updated;
   }
 
-  updateTime(current: Dayjs, time: Dayjs): Dayjs {
+  updateTime(current: Dayjs | null, time: Dayjs): Dayjs {
     const day = current ? current : dayjsRef();
 
     return dayjsRef(day.format(DAY_FORMAT) + time.format(TIME_FORMAT), COMBINED_FORMAT);

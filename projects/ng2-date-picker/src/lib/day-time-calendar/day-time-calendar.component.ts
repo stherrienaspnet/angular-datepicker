@@ -60,21 +60,21 @@ import {INavEvent} from '../common/models/navigation-event.model';
 })
 export class DayTimeCalendarComponent implements OnInit, OnChanges, ControlValueAccessor, Validator {
 
-  @Input() config: IDayTimeCalendarConfig;
-  @Input() displayDate: SingleCalendarValue;
-  @Input() minDate: SingleCalendarValue;
-  @Input() maxDate: SingleCalendarValue;
-  @HostBinding('class') @Input() theme: string;
+  @Input() config!: IDayTimeCalendarConfig;
+  @Input() displayDate!: SingleCalendarValue;
+  @Input() minDate!: SingleCalendarValue;
+  @Input() maxDate!: SingleCalendarValue;
+  @HostBinding('class') @Input() theme!: string;
   @Output() onChange: EventEmitter<IDate> = new EventEmitter();
   @Output() onGoToCurrent: EventEmitter<void> = new EventEmitter();
   @Output() onLeftNav: EventEmitter<INavEvent> = new EventEmitter();
   @Output() onRightNav: EventEmitter<INavEvent> = new EventEmitter();
-  @ViewChild('dayCalendar') dayCalendarRef: DayCalendarComponent;
+  @ViewChild('dayCalendar') dayCalendarRef!: DayCalendarComponent;
   isInited: boolean = false;
-  componentConfig: IDayTimeCalendarConfigInternal;
-  inputValue: CalendarValue;
-  inputValueType: ECalendarValue;
-  validateFn: DateValidator;
+  componentConfig!: IDayTimeCalendarConfigInternal;
+  inputValue!: CalendarValue;
+  inputValueType!: ECalendarValue;
+  validateFn!: DateValidator;
   api = {
     moveCalendarTo: this.moveCalendarTo.bind(this)
   };
@@ -84,13 +84,13 @@ export class DayTimeCalendarComponent implements OnInit, OnChanges, ControlValue
               public cd: ChangeDetectorRef) {
   }
 
-  _selected: Dayjs;
+  _selected!: Dayjs | null;
 
-  get selected(): Dayjs {
+  get selected(): Dayjs | null {
     return this._selected;
   }
 
-  set selected(selected: Dayjs) {
+  set selected(selected: Dayjs | null) {
     this._selected = selected;
     this.onChangeCallback(this.processOnChangeCallback(selected));
   }
@@ -124,7 +124,7 @@ export class DayTimeCalendarComponent implements OnInit, OnChanges, ControlValue
     if (value) {
       this.selected = this.utilsService
         .convertToDayjsArray(value, {
-          format: this.componentConfig.format,
+          format: this.componentConfig.format!,
           allowMultiSelect: false
         })[0];
       this.inputValueType = this.utilsService
@@ -154,9 +154,9 @@ export class DayTimeCalendarComponent implements OnInit, OnChanges, ControlValue
     }
   }
 
-  processOnChangeCallback(value: Dayjs): CalendarValue {
+  processOnChangeCallback(value: Dayjs | null): CalendarValue {
     return this.utilsService.convertFromDayjsArray(
-      this.componentConfig.format,
+      this.componentConfig.format!,
       [value],
       this.componentConfig.returnedValueType || this.inputValueType
     );
@@ -183,7 +183,7 @@ export class DayTimeCalendarComponent implements OnInit, OnChanges, ControlValue
   }
 
   emitChange() {
-    this.onChange.emit({date: this.selected, selected: false});
+    this.onChange.emit({date: this.selected!, selected: false});
   }
 
   moveCalendarTo(to: SingleCalendarValue) {

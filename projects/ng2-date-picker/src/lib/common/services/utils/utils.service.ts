@@ -1,6 +1,7 @@
 import {ECalendarValue} from '../../types/calendar-value-enum';
 import {SingleCalendarValue} from '../../types/single-calendar-value';
 import {ElementRef, Injectable} from '@angular/core';
+import {ValidationErrors} from '@angular/forms';
 
 import {Dayjs, UnitType} from '../../dayjs/dayjs.ref';
 import {CalendarValue} from '../../types/calendar-value';
@@ -22,10 +23,11 @@ export interface DateLimits {
 })
 export class UtilsService {
   static debounce(func: Function, wait: number) {
-    let timeout;
-    return function () {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    return function (this: unknown) {
       const context = this, args = arguments;
-      timeout = clearTimeout(timeout);
+      clearTimeout(timeout);
+      timeout = undefined;
       setTimeout(() => {
         func.apply(context, args);
       }, wait);
@@ -36,7 +38,10 @@ export class UtilsService {
     return new Array(size).fill(1);
   }
 
-  convertToDayjs(date: SingleCalendarValue, format: string): Dayjs {
+  convertToDayjs(date: SingleCalendarValue, format: string): Dayjs;
+  convertToDayjs(date: null | undefined, format: string): null;
+  convertToDayjs(date: SingleCalendarValue | null | undefined, format: string): Dayjs | null;
+  convertToDayjs(date: SingleCalendarValue | null | undefined, format: string): Dayjs | null {
     if (!date) {
       return null;
     } else if (typeof date === 'string') {
@@ -55,10 +60,10 @@ export class UtilsService {
   }
 
   // todo:: add unit test
-  getDefaultDisplayDate(current: Dayjs,
-                        selected: Dayjs[],
-                        allowMultiSelect: boolean,
-                        minDate: Dayjs): Dayjs {
+  getDefaultDisplayDate(current: Dayjs | null | undefined,
+                        selected: Dayjs[] | null | undefined,
+                        allowMultiSelect: boolean | undefined,
+                        minDate: Dayjs | null | undefined): Dayjs {
     if (current) {
       return dayjsRef(current.toDate());
     } else if (minDate && minDate.isAfter(dayjsRef())) {
@@ -75,7 +80,7 @@ export class UtilsService {
   }
 
   // todo:: add unit test
-  getInputType(value: CalendarValue, allowMultiSelect: boolean): ECalendarValue {
+  getInputType(value: CalendarValue | null | undefined, allowMultiSelect: boolean | undefined): ECalendarValue {
     if (Array.isArray(value)) {
       if (!value.length) {
         return ECalendarValue.DayjsArr;
@@ -96,7 +101,7 @@ export class UtilsService {
   }
 
   // todo:: add unit test
-  convertToDayjsArray(value: CalendarValue,
+  convertToDayjsArray(value: CalendarValue | null | undefined,
                       config: { allowMultiSelect?: boolean, format?: string }): Dayjs[] {
     let retVal: Dayjs[];
     switch (this.getInputType(value, config.allowMultiSelect)) {
@@ -104,7 +109,9 @@ export class UtilsService {
         retVal = value ? [dayjsRef(<string>value, config.format, true)] : [];
         break;
       case (ECalendarValue.StringArr):
-        retVal = (<string[]>value).map(v => v ? dayjsRef(v, config.format, true) : null).filter(Boolean);
+        retVal = (<string[]>value)
+          .map(v => v ? dayjsRef(v, config.format, true) : null)
+          .filter((date): date is Dayjs => !!date);
         break;
       case (ECalendarValue.Dayjs):
         retVal = value ? [dayjsRef((<Dayjs>value).toDate())] : [];
@@ -121,19 +128,19 @@ export class UtilsService {
 
   // todo:: add unit test
   convertFromDayjsArray(format: string,
-                        value: Dayjs[],
+                        value: Array<Dayjs | null>,
                         convertTo: ECalendarValue): CalendarValue {
     switch (convertTo) {
       case (ECalendarValue.String):
         return value[0] && value[0].format(format);
       case (ECalendarValue.StringArr):
-        return value.filter(Boolean).map(v => v.format(format));
+        return value.filter((date): date is Dayjs => !!date).map(v => v.format(format));
       case (ECalendarValue.Dayjs):
         return value[0] ? dayjsRef(value[0].toDate()) : value[0];
       case (ECalendarValue.DayjsArr):
-        return value ? value.map(v => dayjsRef(v.toDate())) : value;
+        return value ? value.map(v => dayjsRef(v!.toDate())) : value;
       default:
-        return value;
+        return value.filter((date): date is Dayjs => date !== null);
     }
   }
 
@@ -160,12 +167,12 @@ export class UtilsService {
   }
 
   // todo:: add unit test
-  clearUndefined<T>(obj: T): T {
+  clearUndefined<T extends object>(obj: T): T {
     if (!obj) {
       return obj;
     }
 
-    Object.keys(obj).forEach((key) => (obj[key] === undefined) && delete obj[key]);
+    Object.keys(obj).forEach((key) => Reflect.get(obj, key) === undefined && Reflect.deleteProperty(obj, key));
     return obj;
   }
 
@@ -182,7 +189,7 @@ export class UtilsService {
     }
   }
 
-  closestParent(element: HTMLElement, selector: string): HTMLElement {
+  closestParent(element: HTMLElement | null, selector: string): HTMLElement | undefined {
     if (!element) {
       return undefined;
     }
@@ -190,8 +197,11 @@ export class UtilsService {
     return match || this.closestParent(element.parentElement, selector);
   }
 
-  onlyTime(m: Dayjs): Dayjs {
-    return m && dayjsRef.isDayjs(m) && dayjsRef(m.format('HH:mm:ss'), 'HH:mm:ss');
+  onlyTime(m: Dayjs): Dayjs;
+  onlyTime(m: null | undefined): null | undefined;
+  onlyTime(m: Dayjs | null | undefined): Dayjs | null | undefined;
+  onlyTime(m: Dayjs | null | undefined): Dayjs | null | undefined {
+    return m && dayjsRef.isDayjs(m) ? dayjsRef(m.format('HH:mm:ss'), 'HH:mm:ss') : m;
   }
 
   granularityFromType(calendarType: CalendarMode): UnitType {
@@ -206,15 +216,15 @@ export class UtilsService {
   }
 
   createValidator({minDate, maxDate, minTime, maxTime}: DateLimits,
-                  format: string,
+                  format: string | undefined,
                   calendarType: CalendarMode): DateValidator {
     let isValid: boolean;
-    let value: Dayjs[];
-    const validators = [];
+    let value: Dayjs[] = [];
+    const validators: Array<{key: string; isValid: () => boolean}> = [];
     const granularity = this.granularityFromType(calendarType);
 
     if (minDate) {
-      const md = this.convertToDayjs(minDate, format);
+      const md = this.convertToDayjs(minDate, format!);
       validators.push({
         key: 'minDate',
         isValid: () => {
@@ -226,7 +236,7 @@ export class UtilsService {
     }
 
     if (maxDate) {
-      const md = this.convertToDayjs(maxDate, format);
+      const md = this.convertToDayjs(maxDate, format!);
       validators.push({
         key: 'maxDate',
         isValid: () => {
@@ -238,7 +248,7 @@ export class UtilsService {
     }
 
     if (minTime) {
-      const md = this.onlyTime(this.convertToDayjs(minTime, format));
+      const md = this.onlyTime(this.convertToDayjs(minTime, format!));
       validators.push({
         key: 'minTime',
         isValid: () => {
@@ -250,7 +260,7 @@ export class UtilsService {
     }
 
     if (maxTime) {
-      const md = this.onlyTime(this.convertToDayjs(maxTime, format));
+      const md = this.onlyTime(this.convertToDayjs(maxTime, format!));
       validators.push({
         key: 'maxTime',
         isValid: () => {
@@ -277,7 +287,7 @@ export class UtilsService {
         };
       }
 
-      const errors = validators.reduce((map, err) => {
+      const errors = validators.reduce<ValidationErrors>((map, err) => {
         if (!err.isValid()) {
           map[err.key] = {
             given: value
@@ -301,16 +311,16 @@ export class UtilsService {
       .map(d => dayjsRef(d, format));
   }
 
-  shouldShowCurrent(showGoToCurrent: boolean,
+  shouldShowCurrent(showGoToCurrent: boolean | undefined,
                     mode: CalendarMode,
-                    min: Dayjs,
-                    max: Dayjs): boolean {
-    return showGoToCurrent &&
+                    min: Dayjs | null | undefined,
+                    max: Dayjs | null | undefined): boolean {
+    return !!showGoToCurrent &&
       mode !== 'time' &&
       this.isDateInRange(dayjsRef(), min, max);
   }
 
-  isDateInRange(date: Dayjs, from: Dayjs, to: Dayjs): boolean {
+  isDateInRange(date: Dayjs, from: Dayjs | null | undefined, to: Dayjs | null | undefined): boolean {
     if (!date) {
       return false;
     }
@@ -356,11 +366,11 @@ export class UtilsService {
     return false;
   }
 
-  getNativeElement(elem: HTMLElement | string | ElementRef): HTMLElement {
+  getNativeElement(elem: HTMLElement | string | ElementRef | null | undefined): HTMLElement | null {
     if (!elem) {
       return null;
     } else if (typeof elem === 'string') {
-      return document.querySelector(elem);
+      return document.querySelector<HTMLElement>(elem);
     } else if (elem instanceof ElementRef) {
       return elem.nativeElement;
     } else {
