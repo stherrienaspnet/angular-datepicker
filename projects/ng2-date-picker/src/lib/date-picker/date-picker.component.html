@@ -9,6 +9,7 @@
       (ngModelChange)="onViewDateChange($event)"
       [disabled]="disabled"
       [ngModel]="inputElementValue"
+      [ngModelOptions]="{standalone: true}"
       [placeholder]="placeholder"
       [readonly]="componentConfig.disableKeypress"
       class="dp-picker-input"
@@ -33,6 +34,7 @@
               [config]="dayCalendarConfig"
               [displayDate]="displayDate"
               [ngModel]="_selected"
+              [ngModelOptions]="{standalone: true}"
               [theme]="theme">
             </dp-day-calendar>
           }
@@ -45,6 +47,7 @@
               [config]="dayCalendarConfig"
               [displayDate]="displayDate"
               [ngModel]="_selected"
+              [ngModelOptions]="{standalone: true}"
               [theme]="theme">
             </dp-month-calendar>
           }
@@ -52,6 +55,7 @@
             <dp-time-select #timeSelect
               (onChange)="dateSelected($event, 'second', selectEvent.SELECTION, true)"
               [config]="timeSelectConfig"
+              [ngModelOptions]="{standalone: true}"
               [ngModel]="_selected && _selected[0]"
               [theme]="theme">
             </dp-time-select>
@@ -64,6 +68,7 @@
               (onRightNav)="onRightNavClick($event)"
               [config]="dayTimeCalendarConfig"
               [displayDate]="displayDate"
+              [ngModelOptions]="{standalone: true}"
               [ngModel]="_selected && _selected[0]"
               [theme]="theme">
             </dp-day-time-calendar>

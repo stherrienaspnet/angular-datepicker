@@ -6,11 +6,13 @@
                  [config]="componentConfig"
                  [displayDate]="displayDate"
                  [ngModel]="_selected"
+                 [ngModelOptions]="{standalone: true}"
                  [theme]="theme">
 </dp-day-calendar>
 <dp-time-select #timeSelect
                 (onChange)="timeChange($event)"
                 [config]="componentConfig"
+                [ngModelOptions]="{standalone: true}"
                 [ngModel]="_selected"
                 [theme]="theme">
 </dp-time-select>

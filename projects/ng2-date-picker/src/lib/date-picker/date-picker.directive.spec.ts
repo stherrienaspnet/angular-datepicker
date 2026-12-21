@@ -1,7 +1,7 @@
 import {UtilsService} from '../common/services/utils/utils.service';
 import {DatePickerDirective} from './date-picker.directive';
 import {Component, ViewChild, ChangeDetectionStrategy} from '@angular/core';
-import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {ComponentFixture, inject, TestBed} from '@angular/core/testing';
 import {DpDatePickerModule} from '../date-picker.module';
 import {IDatePickerDirectiveConfig} from './date-picker-directive-config.model';
@@ -15,7 +15,7 @@ class TestComponent {
 }
 
 @Component({
-  template: '<input [dpDayPicker]="config" [formControl]="control">',
+  template: '<form [formGroup]="form"><input [dpDayPicker]="config" formControlName="date"></form>',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DpDatePickerModule, ReactiveFormsModule]
@@ -26,7 +26,9 @@ class DirectiveHostComponent {
     format: 'DD-MM-YYYY',
     disableKeypress: true
   };
-  control = new FormControl('14-01-1987');
+  form = new FormGroup({
+    date: new FormControl('14-01-1987')
+  });
 }
 
 describe('Directive: DpDayPicker', () => {
@@ -70,8 +72,10 @@ describe('Directive: DpDayPicker', () => {
 describe('Directive: DpDayPicker host integration', () => {
   let fixture: ComponentFixture<DirectiveHostComponent>;
   let host: DirectiveHostComponent;
+  let consoleWarnSpy: jasmine.Spy;
 
   beforeEach(async () => {
+    consoleWarnSpy = spyOn(console, 'warn');
     await TestBed.configureTestingModule({
       imports: [DirectiveHostComponent]
     }).compileComponents();
@@ -79,6 +83,10 @@ describe('Directive: DpDayPicker host integration', () => {
     fixture = TestBed.createComponent(DirectiveHostComponent);
     host = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    consoleWarnSpy.and.callThrough();
   });
 
   it('creates the picker, wires its API and applies input configuration', () => {
@@ -106,8 +114,16 @@ describe('Directive: DpDayPicker host integration', () => {
     expect(input.hasAttribute('readonly')).toBe(false);
   });
 
+  it('keeps the internal ngModel controls standalone in a reactive form', () => {
+    expect(
+      consoleWarnSpy.calls
+        .allArgs()
+        .some(([message]) => typeof message === 'string' && message.includes('NG01354'))
+    ).toBeFalse();
+  });
+
   it('synchronizes form-control changes with the dynamically created picker', () => {
-    host.control.setValue('17-01-1987');
+    host.form.controls.date.setValue('17-01-1987');
 
     expect(host.directive.datePicker.inputElementValue).toBe('17-01-1987');
     expect(host.directive.datePicker.selected[0].format('DD-MM-YYYY')).toBe('17-01-1987');
